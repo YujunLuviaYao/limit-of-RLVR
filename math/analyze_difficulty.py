@@ -282,8 +282,8 @@ def main():
     fig.legend(handles, labels, loc="upper center", ncol=len(conds), frameon=False, fontsize=9,
                bbox_to_anchor=(0.5, 1.0))
     if args.title:
-        fig.suptitle(args.title, y=0.02, fontsize=9, color="#666666")
-    fig.tight_layout(rect=(0, 0.03, 1, 0.92))
+        fig.text(0.5, 0.01, args.title, ha="center", va="bottom", fontsize=9, color="#666666")
+    fig.tight_layout(rect=(0, 0.06 if args.title else 0, 1, 0.92))
     for ext in ("png", "pdf"):
         p = os.path.join(args.out_dir, f"fig_difficulty.{ext}")
         fig.savefig(p, dpi=300 if ext == "png" else None)
