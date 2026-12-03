@@ -11,6 +11,8 @@
 #   DATA_DIR    dir containing math500/test.jsonl (default: subsets/math500_strat200_seed0)
 #   N_SAMPLING  128      TEMPERATURE 0.6     TOP_P 0.95     MAX_TOKENS 16000
 #   SEED 1      TEMPLATE qwen-boxed          CHUNK_SIZE 50
+#   ONLY_CHUNKS e.g. "150": run only the chunks that start at these problem positions, so the
+#               remaining chunks of one model can be split over several GPU jobs
 #   MODELS_DIR  where models are downloaded (default: $SCRATCH/models or ~/models)
 #   OUT_ROOT    where results go (default: $SCRATCH/rlvr/main_out, or main_out/ without $SCRATCH)
 
@@ -60,6 +62,9 @@ for ((s = 0; s < NUM; s += CHUNK_SIZE)); do
     e=$(( s + CHUNK_SIZE < NUM ? s + CHUNK_SIZE : NUM ))
     out="$OUT_ROOT/$NAME/chunk_${s}_${e}"
     metrics="$out/$BENCHMARK/test_${TEMPLATE}_-1_seed${SEED}_t${TEMPERATURE}_s${s}_e${e}_metrics.json"
+    if [ -n "${ONLY_CHUNKS:-}" ] && [[ " $ONLY_CHUNKS " != *" $s "* ]]; then
+        continue   # ONLY_CHUNKS="100 150": run only the chunks starting at these problems
+    fi
     if [ -f "$metrics" ]; then
         echo ">>> chunk $s-$e already done, skipping"
         continue
