@@ -1,7 +1,7 @@
 # 1.5B 剩下 300 题：组员运行说明
 
-200 题已经由 Yujun 跑完。剩下 300 题分给两个人：Ganlin 跑 base（`--array=0`），Haotong 跑 RL（`--array=1`）。
-设置和 7B 完全一致（qwen-boxed，n=128，T=0.6，top_p=0.95，16k token，seed 1），不要改任何参数。
+200 题由 Yujun 跑（abel-simple prompt 重跑中）。剩下 300 题分给两个人：Ganlin 跑 base（`--array=0`），Haotong 跑 RL（`--array=1`）。
+采样设置和 7B 一致（n=128，T=0.6，top_p=0.95，16k token，seed 1），prompt 用 SimpleRL-Zoo 训练小模型时的简单 prompt（abel-simple，sbatch 默认值），不要改任何参数。
 
 ## Yujun 先做一次：开放读取权限
 
@@ -28,19 +28,19 @@ ls -l /scratch/yy4107/rlvr/overlay-25GB-500K.ext3 /scratch/yy4107/models/Qwen2.5
 
 ## 组员：提交任务（在 `~/limit-of-RLVR/math` 下）
 
-下面的变量让任务使用 Yujun 的环境和模型，结果写到你自己的 `$SCRATCH/rlvr/scale_out_rest300`。
+下面的变量让任务使用 Yujun 的环境和模型，结果写到你自己的 `$SCRATCH/rlvr/scale_out_simple_rest300`。
 每个任务跑 2 块（每块 50 题），3 个任务覆盖全部 300 题。
 
 Ganlin（base，每个任务约 11 小时）：
 
 ```bash
-for c in "0 50" "100 150" "200 250"; do OVERLAY=/scratch/yy4107/rlvr/overlay-25GB-500K.ext3 MODELS_DIR=/scratch/yy4107/models DATA_DIR=$PWD/subsets/math500_rest300 OUT_ROOT=$SCRATCH/rlvr/scale_out_rest300 ONLY_CHUNKS="$c" sbatch --array=0 --time=24:00:00 slurm/main_experiment_scale.sbatch; done
+for c in "0 50" "100 150" "200 250"; do OVERLAY=/scratch/yy4107/rlvr/overlay-25GB-500K.ext3 MODELS_DIR=/scratch/yy4107/models DATA_DIR=$PWD/subsets/math500_rest300 OUT_ROOT=$SCRATCH/rlvr/scale_out_simple_rest300 ONLY_CHUNKS="$c" sbatch --array=0 --time=24:00:00 slurm/main_experiment_scale.sbatch; done
 ```
 
 Haotong（RL，每个任务约 7 小时）：
 
 ```bash
-for c in "0 50" "100 150" "200 250"; do OVERLAY=/scratch/yy4107/rlvr/overlay-25GB-500K.ext3 MODELS_DIR=/scratch/yy4107/models DATA_DIR=$PWD/subsets/math500_rest300 OUT_ROOT=$SCRATCH/rlvr/scale_out_rest300 ONLY_CHUNKS="$c" sbatch --array=1 --time=24:00:00 slurm/main_experiment_scale.sbatch; done
+for c in "0 50" "100 150" "200 250"; do OVERLAY=/scratch/yy4107/rlvr/overlay-25GB-500K.ext3 MODELS_DIR=/scratch/yy4107/models DATA_DIR=$PWD/subsets/math500_rest300 OUT_ROOT=$SCRATCH/rlvr/scale_out_simple_rest300 ONLY_CHUNKS="$c" sbatch --array=1 --time=24:00:00 slurm/main_experiment_scale.sbatch; done
 ```
 
 ## 组员：检查进度
@@ -58,15 +58,15 @@ grep -h ">>> chunk" slurm/rlvr-scale_*.out
 
 ```bash
 setfacl -m u:yy4107:x $SCRATCH $SCRATCH/rlvr
-setfacl -R -m u:yy4107:rX $SCRATCH/rlvr/scale_out_rest300
+setfacl -R -m u:yy4107:rX $SCRATCH/rlvr/scale_out_simple_rest300
 ```
 
 Yujun 复制过来，然后跑 500 题的分析：
 
 ```bash
-mkdir -p $SCRATCH/rlvr/scale_out_rest300
-cp -r /scratch/gl2587/rlvr/scale_out_rest300/Qwen2.5-1.5B $SCRATCH/rlvr/scale_out_rest300/
-cp -r /scratch/hw2933/rlvr/scale_out_rest300/SimpleRL-Zoo-1.5B $SCRATCH/rlvr/scale_out_rest300/
-ls $SCRATCH/rlvr/scale_out_rest300/*/chunk_*/math500/*_metrics.json | wc -l    # 应为 12
-IN="$SCRATCH/rlvr/scale_out*" P_OUT=$SCRATCH/rlvr/phase2_1.5B_500 MERGE_LEVELS=0 sbatch slurm/analysis_pair.sbatch
+mkdir -p $SCRATCH/rlvr/scale_out_simple_rest300
+cp -r /scratch/gl2587/rlvr/scale_out_simple_rest300/Qwen2.5-1.5B $SCRATCH/rlvr/scale_out_simple_rest300/
+cp -r /scratch/hw2933/rlvr/scale_out_simple_rest300/SimpleRL-Zoo-1.5B $SCRATCH/rlvr/scale_out_simple_rest300/
+ls $SCRATCH/rlvr/scale_out_simple_rest300/*/chunk_*/math500/*_metrics.json | wc -l    # 应为 12
+IN="$SCRATCH/rlvr/scale_out_simple*" P_OUT=$SCRATCH/rlvr/phase2_1.5B_simple_500 MERGE_LEVELS=0 sbatch slurm/analysis_pair.sbatch
 ```

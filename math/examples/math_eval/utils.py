@@ -135,6 +135,14 @@ PROMPT_TEMPLATES = {
         "{output}",
         "\n\n",
     ),
+    # SimpleRL-Zoo's simple prompt for weak instruction followers (Qwen-2.5-0.5B/1.5B,
+    # Llama, Mistral): no chat template, no \boxed{} instruction. "abel" in the name adds the
+    # Question:/Answer: stop words in math_eval.py.
+    "abel-simple": (
+        "Question:\n{input}\nAnswer:\nLet's think step by step.\n",
+        "{output}",
+        "\n\n",
+    ),
     "shepherd": ("{input}\n", "{output}", "\n\n\n"),
     "qwen-boxed": (
         "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n"

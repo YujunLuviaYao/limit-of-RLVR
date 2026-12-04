@@ -27,8 +27,8 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"
 source slurm/singularity_env.sh
 export BASE="${BASE:-Qwen2.5-1.5B}" RL="${RL:-SimpleRL-Zoo-1.5B}"
-export IN="${IN:-$SCRATCH/rlvr/scale_out}"
-export P_OUT="${P_OUT:-$SCRATCH/rlvr/phase2_1.5B}"
+export IN="${IN:-$SCRATCH/rlvr/scale_out_simple}"
+export P_OUT="${P_OUT:-$SCRATCH/rlvr/phase2_1.5B_simple}"
 export MERGE_LEVELS="${MERGE_LEVELS:-1}"   # 200-problem subset: only 17 level-1 problems
 export WORKERS="${SLURM_CPUS_PER_TASK:-12}"
 mkdir -p "$P_OUT"
