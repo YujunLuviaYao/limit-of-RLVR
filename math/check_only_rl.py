@@ -92,6 +92,11 @@ def check(text, pred, gt):
     return None
 
 
+def _job(args):
+    text, pred, gt = args
+    return check(text, pred, gt)
+
+
 def load(pattern):
     probs = {}
     for f in sorted(glob.glob(os.path.expandvars(pattern))):
@@ -109,6 +114,9 @@ def main():
         HERE, "results/phase2_1.5B/difficulty/per_problem.csv"))
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--snippet", type=int, default=300)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--timeout", type=int, default=30,
+                    help="seconds per response; sympy can hang in C code, so stuck workers are killed")
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
 
@@ -119,32 +127,43 @@ def main():
     missing = [i for i in only_rl if i not in probs]
     print(f"{len(only_rl)} RL-only problems, {len(missing)} missing from the base files {missing}")
 
+    # one job per base response; each runs in a worker process that is killed after --timeout
+    jobs, owner = [], []
+    for idx in sorted(only_rl):
+        if idx not in probs:
+            continue
+        d = probs[idx]
+        frs = d.get("finish_reason") or [None] * len(d["code"])
+        preds = d.get("pred") or [None] * len(d["code"])
+        for k, (t, p, fr) in enumerate(zip(d["code"], preds, frs)):
+            if fr == "length" or regrade.repetitive(t):
+                continue
+            jobs.append((t, p, d["gt"]))
+            owner.append((idx, k))
+    print(f"{len(jobs)} base responses to check (truncated / repetitive ones skipped)")
+    res = regrade.progress_map(_job, jobs, args.workers, every=500,
+                               task_timeout=args.timeout, on_timeout=None)
+    by_idx = defaultdict(list)
+    for (idx, k), r in zip(owner, res):
+        if r:
+            by_idx[idx].append((k, r))
+
     summary, examples = [], []
     for idx in sorted(only_rl):
         if idx not in probs:
             continue
         d = probs[idx]
         gt = d["gt"]
-        frs = d.get("finish_reason") or [None] * len(d["code"])
         preds = d.get("pred") or [None] * len(d["code"])
-        hits, srcs, answers = 0, Counter(), Counter()
-        first = None
-        for k, (t, p, fr) in enumerate(zip(d["code"], preds, frs)):
-            if fr == "length" or regrade.repetitive(t):
-                continue
-            r = check(t, p, gt)
-            if r:
-                hits += 1
-                srcs[r[0]] += 1
-                answers[r[1]] += 1
-                if first is None:
-                    first = (k, t)
+        hits = by_idx[idx]
+        srcs = Counter(r[0] for _, r in hits)
+        answers = Counter(r[1] for _, r in hits)
         top_pred = Counter(str(p) for p in preds).most_common(3)
-        summary.append((idx, gt, only_rl[idx], hits, dict(srcs), answers.most_common(5), top_pred))
-        if first:
-            k, t = first
-            examples.append((idx, gt, k, t[-args.snippet:]))
-        print(f"idx {idx:>3}  gt {gt!r:<30} RL {only_rl[idx]:>3}/128  base lenient hits {hits:>3}")
+        summary.append((idx, gt, only_rl[idx], len(hits), dict(srcs), answers.most_common(5), top_pred))
+        if hits:
+            k = hits[0][0]
+            examples.append((idx, gt, k, d["code"][k][-args.snippet:]))
+        print(f"idx {idx:>3}  gt {gt!r:<30} RL {only_rl[idx]:>3}/128  base lenient hits {len(hits):>3}")
 
     md = os.path.join(args.out_dir, "only_rl_check.md")
     with open(md, "w", encoding="utf-8") as f:
