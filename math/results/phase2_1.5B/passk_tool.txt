@@ -1,0 +1,26 @@
+
+== Base (Qwen2.5-1.5B)  (500 problems, n=128) ==
+  pass@1=0.271  pass@2=0.388  pass@4=0.505  pass@8=0.608  pass@16=0.695  pass@32=0.766  pass@64=0.825  pass@128=0.868
+  never solved: 66/500
+  truncated (finish_reason=length): 1/64000 responses
+
+== RL (SimpleRL-Zoo-1.5B)  (500 problems, n=128) ==
+  pass@1=0.579  pass@2=0.659  pass@4=0.730  pass@8=0.787  pass@16=0.832  pass@32=0.866  pass@64=0.892  pass@128=0.914
+  never solved: 43/500
+  truncated (finish_reason=length): 1/64000 responses
+
+Bootstrap: 2000 resamples of problems, 95% percentile intervals
+  Base (Qwen2.5-1.5B): pass@1=0.271 [0.247,0.296]  pass@2=0.388 [0.359,0.418]  pass@4=0.505 [0.472,0.537]  pass@8=0.608 [0.574,0.641]  pass@16=0.695 [0.661,0.726]  pass@32=0.766 [0.736,0.798]  pass@64=0.825 [0.796,0.855]  pass@128=0.868 [0.838,0.898]
+  RL (SimpleRL-Zoo-1.5B): pass@1=0.579 [0.544,0.612]  pass@2=0.659 [0.625,0.692]  pass@4=0.730 [0.696,0.761]  pass@8=0.787 [0.757,0.818]  pass@16=0.832 [0.802,0.860]  pass@32=0.866 [0.839,0.893]  pass@64=0.892 [0.867,0.918]  pass@128=0.914 [0.890,0.938]
+
+  Paired difference (Base (Qwen2.5-1.5B) minus RL (SimpleRL-Zoo-1.5B)), * = interval excludes 0:
+    k=1    -0.307 [-0.334, -0.282] *
+    k=2    -0.271 [-0.296, -0.245] *
+    k=4    -0.225 [-0.252, -0.199] *
+    k=8    -0.180 [-0.206, -0.153] *
+    k=16   -0.137 [-0.162, -0.111] *
+    k=32   -0.099 [-0.123, -0.075] *
+    k=64   -0.068 [-0.091, -0.044] *
+    k=128  -0.046 [-0.072, -0.020] *
+
+Table saved to /scratch/yy4107/rlvr/phase2_1.5B_simple_500/passk_tool.csv

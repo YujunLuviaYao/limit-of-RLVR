@@ -32,12 +32,32 @@ Key numbers (from the files above):
 | Revised grader | 63.3 | 78.2 | −14.9 [−16.8, −13.0] | +2.0 [+0.4, +3.6] | ≈14.4 |
 | Revised grader + code run | 64.6 | 78.2 | −13.6 [−15.4, −11.7] | +3.6 [+1.8, +5.4] | ≈8.6 |
 
-## 1.5B: Qwen2.5-1.5B vs SimpleRL-Zoo-1.5B (scale experiment)
+## 1.5B: Qwen2.5-1.5B vs SimpleRL-Zoo-1.5B, MATH500 (500 problems, n=128, abel-simple)
 
-- Prompt: SimpleRL-Zoo trained its 0.5B/1.5B models with a simple prompt, not the Qwen chat
-  template (paper §2.1), so we evaluate with `abel-simple`
-  (`Question:\n{q}\nAnswer:\nLet's think step by step.\n`). With qwen-boxed the 1.5B base
-  model degenerates (repeated tokens up to the 16k limit): pass@1 ≈5% instead of ≈30%.
-- Sanity check, chunk 0–49: base pass@1 31.3 (paper: 29.6, greedy), RL 59.6 (paper: 59.0).
-- Full 500-problem analysis: pending (HPC `/scratch/yy4107/rlvr/phase2_1.5B_simple_500/`,
-  same file layout as `results/phase2_7B/`).
+Prompt: SimpleRL-Zoo trained its 0.5B/1.5B models with a simple prompt, not the Qwen chat
+template (paper §2.1), so the 1.5B pair is evaluated with `abel-simple`
+(`Question:\n{q}\nAnswer:\nLet's think step by step.\n`). With qwen-boxed the 1.5B base model
+degenerates (repeated tokens up to the 16k limit): pass@1 ≈5% instead of ≈25%.
+
+| File | What it holds | Used for |
+|---|---|---|
+| `results/phase2_1.5B/regrade_summary.md` | Responses rescued by R1/R2; pass@1 original vs revised | RQ5 |
+| `results/phase2_1.5B/code_summary.md` | Code execution (base writes code in only 2.5% of responses) | RQ5 |
+| `results/phase2_1.5B/passk_*.{csv,txt}` | pass@k with paired bootstrap CIs, three conditions | RQ5 |
+| `results/phase2_1.5B/crossover.txt` | k=1 / k=128 gaps per condition (no crossover up to k=128) | RQ5 |
+| `figures/fig_gap_conditions_1.5B.png` | Base−RL gap vs k, three conditions | RQ5 |
+| `results/phase2_1.5B/difficulty/` | Per-level table and summary, per-problem CSV | RQ5 |
+| `figures/fig_difficulty_1.5B.{pdf,png}` | Per-level gap figure | RQ5 |
+
+Key numbers:
+
+| Condition | Base pass@1 | RL pass@1 | Gap k=1 | Gap k=128 | Crossover k |
+|---|---|---|---|---|---|
+| Original grader | 25.1 | 57.7 | −32.6 [−35.3, −30.0] | −5.2 [−7.8, −2.6] | none (≤128) |
+| Revised grader | 27.1 | 57.9 | −30.8 [−33.4, −28.2] | −5.0 [−7.6, −2.4] | none (≤128) |
+| Revised grader + code run | 27.1 | 57.9 | −30.7 [−33.4, −28.2] | −4.6 [−7.2, −2.0] | none (≤128) |
+
+Never solved in 128 samples (original grader): base 70, RL 44 problems. Only RL ever solves 36
+problems, only base 10. Some only-RL problems are solved by RL almost always while the base
+model scores 0/128 (idx 201: 128/128, 313: 121/128, 431: 74/128); these should be checked by
+hand for base answers the grader fails to extract before reading them as a capability gap.

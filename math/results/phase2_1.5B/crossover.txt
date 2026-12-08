@@ -1,0 +1,4 @@
+Original grader: no crossover  | k=1 -32.6 [-35.3, -30.0]  k=128 -5.2 [-7.8, -2.6]
+Revised grader: no crossover  | k=1 -30.8 [-33.4, -28.2]  k=128 -5.0 [-7.6, -2.4]
+Revised grader + code run: no crossover  | k=1 -30.7 [-33.4, -28.2]  k=128 -4.6 [-7.2, -2.0]
+saved /scratch/yy4107/rlvr/phase2_1.5B_simple_500/fig_gap_conditions.png
