@@ -1,0 +1,26 @@
+
+== Base  (500 problems, n=128) ==
+  pass@1=0.615  pass@2=0.735  pass@4=0.814  pass@8=0.868  pass@16=0.904  pass@32=0.928  pass@64=0.945  pass@128=0.956
+  never solved: 22/500
+  truncated (finish_reason=length): 1/64000 responses
+
+== RL  (500 problems, n=128) ==
+  pass@1=0.778  pass@2=0.822  pass@4=0.856  pass@8=0.883  pass@16=0.902  pass@32=0.917  pass@64=0.928  pass@128=0.936
+  never solved: 32/500
+  truncated (finish_reason=length): 3/64000 responses
+
+Bootstrap: 2000 resamples of problems, 95% percentile intervals
+  Base: pass@1=0.615 [0.584,0.646]  pass@2=0.735 [0.704,0.765]  pass@4=0.814 [0.786,0.843]  pass@8=0.868 [0.842,0.892]  pass@16=0.904 [0.881,0.926]  pass@32=0.928 [0.908,0.948]  pass@64=0.945 [0.926,0.962]  pass@128=0.956 [0.938,0.972]
+  RL: pass@1=0.778 [0.745,0.809]  pass@2=0.822 [0.792,0.852]  pass@4=0.856 [0.828,0.883]  pass@8=0.883 [0.856,0.908]  pass@16=0.902 [0.877,0.926]  pass@32=0.917 [0.894,0.939]  pass@64=0.928 [0.905,0.949]  pass@128=0.936 [0.914,0.956]
+
+  Paired difference (Base minus RL), * = interval excludes 0:
+    k=1    -0.164 [-0.182, -0.145] *
+    k=2    -0.088 [-0.105, -0.071] *
+    k=4    -0.042 [-0.057, -0.027] *
+    k=8    -0.015 [-0.028, -0.002] *
+    k=16   +0.002 [-0.011, +0.014]  
+    k=32   +0.011 [-0.001, +0.023]  
+    k=64   +0.016 [+0.003, +0.030] *
+    k=128  +0.020 [+0.004, +0.036] *
+
+Table saved to /scratch/yy4107/rlvr/phase2/passk_original.csv
