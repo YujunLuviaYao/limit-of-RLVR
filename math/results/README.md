@@ -58,6 +58,8 @@ Key numbers:
 | Revised grader + code run | 27.1 | 57.9 | −30.7 [−33.4, −28.2] | −4.6 [−7.2, −2.0] | none (≤128) |
 
 Never solved in 128 samples (original grader): base 70, RL 44 problems. Only RL ever solves 36
-problems, only base 10. Some only-RL problems are solved by RL almost always while the base
-model scores 0/128 (idx 201: 128/128, 313: 121/128, 431: 74/128); these should be checked by
-hand for base answers the grader fails to extract before reading them as a capability gap.
+problems, only base 10. A lenient re-check of the base responses on the 35 problems that only RL solves under the
+revised grader (`check_only_rl.py`: accepts π / "pi", drops trailing units, reads "answer is"
+phrases) found one formatting false negative: idx 313 (reference 12\pi), where 19 base responses
+write 12π or 12pi. The other 34 are genuine base failures (201 and 431 also checked by hand).
+Effect: base pass@128 +0.2 points, k=128 gap about −5.0 → −4.8; the no-crossover result stands.
