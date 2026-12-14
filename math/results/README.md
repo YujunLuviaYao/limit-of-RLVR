@@ -1,17 +1,15 @@
-# Results index (for writing the report)
+# Results index
 
 All paths are relative to `math/`. Raw generations (`*.jsonl`, ~GBs) stay on HPC under
 `/scratch/yy4107/rlvr/`; everything needed for the report is here.
 
-> RQ labels below follow the final report. Script comments use the proposal numbering (code execution = RQ4, 1.5B = RQ5).
+> RQ labels below follow the final report. Some script comments use our earlier numbering (code execution = RQ4, 1.5B = RQ5).
 
 ## 7B: Qwen2.5-7B vs SimpleRL-Zoo-7B, MATH500 (500 problems, n=128, qwen-boxed)
 
 | File | What it holds | Used for |
 |---|---|---|
-| `results/report_tables.md` | Tables 1–4 as drafted for the report | all |
 | `results/phase2_7B/rq1_summary.md` | Batch-1 annotation: A/B/C/D shares by stratum, weighted estimates, κ | RQ1 step 1 |
-| `results/rq1_summary.md` | Same, with a note on the RL "A" row (single item, CI 0–25.7%) | RQ1 step 1 |
 | `annotation/labels/b1_final.csv`, `b2_final.csv`, `b2_summary.md` | Final human labels, batch 1 and 2 | RQ1 step 1 |
 | `annotation/GUIDELINE.md` | Labelling rules (A/B/C/D) | Method |
 | `results/phase2_7B/grader_validation.md` | Revised grader vs 187 human labels (precision 0.980, recall 0.980) | Method, RQ1 |
@@ -22,7 +20,6 @@ All paths are relative to `math/`. Raw generations (`*.jsonl`, ~GBs) stay on HPC
 | `results/phase2_7B/passk_*.txt` | Same in text form, incl. paired Base−RL differences | RQ2, RQ3 |
 | `results/phase2_7B/crossover.txt` | Crossover k and k=1 / k=128 gaps per condition | RQ3 |
 | `figures/fig_gap_conditions.{pdf,png}` | Base−RL gap vs k, three conditions (main figure) | RQ3 |
-| `figures/fig_passk_regraded_7B.png`, `fig_passk_tool_7B.png` | pass@k curves, revised grader / + code run | RQ3 |
 | `results/difficulty_summary_7B.md`, `figures/fig_difficulty_7B.pdf` | Per-level gaps, crossovers, where corrections land | RQ3 (by difficulty) |
 | `results/phase2_7B/difficulty/difficulty_table.csv`, `per_problem.csv` | Data behind the difficulty analysis | RQ3 (by difficulty) |
 
@@ -36,7 +33,7 @@ Key numbers (from the files above):
 
 ## 1.5B: Qwen2.5-1.5B vs SimpleRL-Zoo-1.5B, MATH500 (500 problems, n=128, abel-simple)
 
-Prompt: SimpleRL-Zoo trained its 0.5B/1.5B models with a simple prompt, not the Qwen chat
+Prompt: SimpleRL-Zoo trained its 1.5B model with a simple prompt, not the Qwen chat
 template (paper §2.1), so the 1.5B pair is evaluated with `abel-simple`
 (`Question:\n{q}\nAnswer:\nLet's think step by step.\n`). With qwen-boxed the 1.5B base model
 degenerates (repeated tokens up to the 16k limit): pass@1 ≈5% instead of ≈25%.
@@ -47,9 +44,7 @@ degenerates (repeated tokens up to the 16k limit): pass@1 ≈5% instead of ≈25
 | `results/phase2_1.5B/code_summary.md` | Code execution (base writes code in only 2.5% of responses) | RQ4 |
 | `results/phase2_1.5B/passk_*.{csv,txt}` | pass@k with paired bootstrap CIs, three conditions | RQ4 |
 | `results/phase2_1.5B/crossover.txt` | k=1 / k=128 gaps per condition (no crossover up to k=128) | RQ4 |
-| `figures/fig_gap_conditions_1.5B.png` | Base−RL gap vs k, three conditions | RQ4 |
-| `results/phase2_1.5B/difficulty/` | Per-level table and summary, per-problem CSV | RQ4 |
-| `figures/fig_difficulty_1.5B.{pdf,png}` | Per-level gap figure | RQ4 |
+| `results/phase2_1.5B/difficulty/per_problem.csv` | Per-problem solve counts (input to `check_only_rl.py`) | RQ4 |
 
 Key numbers:
 

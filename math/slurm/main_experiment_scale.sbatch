@@ -1,13 +1,13 @@
 #!/bin/bash
-# Scale experiment: the smaller SimpleRL-Zoo pairs on the same 200-problem subset as the 7B run
+# Scale experiment: the 1.5B SimpleRL-Zoo pair on the same 200-problem subset as the 7B run
 # (subsets/math500_strat200_seed0, the problems batch 1 was drawn from), same sampling settings
-# (n=128, T=0.6, top_p=0.95, 16k tokens). Prompt: SimpleRL-Zoo trained the 0.5B/1.5B models with
+# (n=128, T=0.6, top_p=0.95, 16k tokens). Prompt: SimpleRL-Zoo trained the 1.5B model with
 # its simple prompt, not the Qwen chat template, so the default here is TEMPLATE=abel-simple
 # (with qwen-boxed the 1.5B base model degenerates into repeated tokens). One array task (one GPU) per model:
-#   0 Qwen2.5-1.5B   1 SimpleRL-Zoo-1.5B   2 Qwen2.5-0.5B   3 SimpleRL-Zoo-0.5B
+#   0 Qwen2.5-1.5B   1 SimpleRL-Zoo-1.5B
 # Submit from the math/ directory:
-#   cd ~/limit-of-RLVR/math && sbatch slurm/main_experiment_scale.sbatch          # 1.5B pair
-#   sbatch --array=2-3 slurm/main_experiment_scale.sbatch                          # 0.5B pair
+#   cd ~/limit-of-RLVR/math && sbatch slurm/main_experiment_scale.sbatch
+#   (other 300 problems: DATA_DIR=$PWD/subsets/math500_rest300 OUT_ROOT=$SCRATCH/rlvr/scale_out_simple_rest300)
 # Compute nodes may have no internet: download the models on a login node first, e.g.
 #   python download_model.py Qwen/Qwen2.5-1.5B $SCRATCH/models/Qwen2.5-1.5B   (inside the container)
 #   python download_model.py hkust-nlp/Qwen-2.5-1.5B-SimpleRL-Zoo $SCRATCH/models/SimpleRL-Zoo-1.5B
@@ -37,8 +37,6 @@ export OUT_ROOT="${OUT_ROOT:-$SCRATCH/rlvr/scale_out_simple}"
 MODELS=(
     "Qwen2.5-1.5B=Qwen/Qwen2.5-1.5B"
     "SimpleRL-Zoo-1.5B=hkust-nlp/Qwen-2.5-1.5B-SimpleRL-Zoo"
-    "Qwen2.5-0.5B=Qwen/Qwen2.5-0.5B"
-    "SimpleRL-Zoo-0.5B=hkust-nlp/Qwen-2.5-0.5B-SimpleRL-Zoo"
 )
 ENTRY="${MODELS[$SLURM_ARRAY_TASK_ID]}"
 export MODEL_NAME="${ENTRY%%=*}" MODEL_REPO="${ENTRY#*=}"

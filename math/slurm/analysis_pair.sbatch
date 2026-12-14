@@ -5,8 +5,6 @@
 #
 # 1.5B pair (after slurm/main_experiment_scale.sbatch has finished):
 #   cd ~/limit-of-RLVR/math && sbatch slurm/analysis_pair.sbatch
-# 0.5B pair:
-#   BASE=Qwen2.5-0.5B RL=SimpleRL-Zoo-0.5B P_OUT=$SCRATCH/rlvr/phase2_0.5B sbatch slurm/analysis_pair.sbatch
 # 7B pair, per-difficulty analysis only (everything else already exists in phase2/):
 #   BASE=Qwen2.5-7B RL=SimpleRL-Zoo-7B IN="$SCRATCH/rlvr/main_out*" P_OUT=$SCRATCH/rlvr/phase2 \
 #       MERGE_LEVELS=0 sbatch slurm/analysis_pair.sbatch
