@@ -18,9 +18,10 @@ All paths are relative to `math/`. Raw generations (`*.jsonl`, ~GBs) stay on HPC
 | `results/phase2_7B/code_on_labels.md` | Code execution on the labelled items, by label | RQ1 step 2 |
 | `results/passk_{original,regraded,tool}.csv` | pass@k with paired bootstrap CIs, three conditions | RQ2, RQ3 |
 | `results/phase2_7B/passk_*.txt` | Same in text form, incl. paired Base−RL differences | RQ2, RQ3 |
+| `figures/fig_passk_original_7B.png` | pass@k curves with the authors' grader (report Figure 1) | Reproduction |
 | `results/phase2_7B/crossover.txt` | Crossover k and k=1 / k=128 gaps per condition | RQ3 |
-| `figures/fig_gap_conditions.{pdf,png}` | Base−RL gap vs k, three conditions (main figure) | RQ3 |
-| `results/difficulty_summary_7B.md`, `figures/fig_difficulty_7B.pdf` | Per-level gaps, crossovers, where corrections land | RQ3 (by difficulty) |
+| `figures/fig_gap_conditions.{pdf,png}` | Base−RL gap vs k, three conditions (report Figure 2) | RQ3 |
+| `results/difficulty_summary_7B.md`, `figures/fig_difficulty_7B.pdf` | (report Figure 3) Per-level gaps, crossovers, where corrections land | RQ3 (by difficulty) |
 | `results/phase2_7B/difficulty/difficulty_table.csv`, `per_problem.csv` | Data behind the difficulty analysis | RQ3 (by difficulty) |
 
 Key numbers (from the files above):
